@@ -57,17 +57,17 @@ uv installs to `C:\Users\<you>\.local\bin\`. Since each terminal session won't h
 ## Cloning ComfyUI
 
 ```powershell
-git clone https://github.com/comfyanonymous/ComfyUI.git O:\ComfyUI
+git clone https://github.com/comfyanonymous/ComfyUI.git D:\ComfyUI
 ```
 
-I'm installing to `O:\ComfyUI` — a dedicated SSD with plenty of space. Models alone can be 10–50GB+, so pick a drive accordingly.
+The commands below use `D:\ComfyUI` as an example path. I install to a dedicated SSD with plenty of space. Models alone can be 10 to 50GB+, so pick a drive accordingly.
 
 ---
 
 ## Creating the Python Environment
 
 ```powershell
-C:\Users\joshu\.local\bin\uv.exe venv O:\ComfyUI\.venv --python 3.12
+C:\Users\<you>\.local\bin\uv.exe venv D:\ComfyUI\.venv --python 3.12
 ```
 
 Note: `uv venv` needs an absolute path to the target directory, not a relative one, when running from a different drive.
@@ -79,8 +79,8 @@ Note: `uv venv` needs an absolute path to the target directory, not a relative o
 AMD publishes ROCm Python wheels at `repo.radeon.com`. Install the SDK first:
 
 ```powershell
-C:\Users\joshu\.local\bin\uv.exe pip install --no-cache `
-  --python O:\ComfyUI\.venv\Scripts\python.exe `
+C:\Users\<you>\.local\bin\uv.exe pip install --no-cache `
+  --python D:\ComfyUI\.venv\Scripts\python.exe `
   https://repo.radeon.com/rocm/windows/rocm-rel-7.1.1/rocm_sdk_core-0.1.dev0-py3-none-win_amd64.whl `
   https://repo.radeon.com/rocm/windows/rocm-rel-7.1.1/rocm_sdk_devel-0.1.dev0-py3-none-win_amd64.whl `
   https://repo.radeon.com/rocm/windows/rocm-rel-7.1.1/rocm_sdk_libraries_custom-0.1.dev0-py3-none-win_amd64.whl `
@@ -94,8 +94,8 @@ This downloads ~3.3GB. The `--no-cache` flag is important here — uv's cache is
 ## Installing ROCm PyTorch
 
 ```powershell
-C:\Users\joshu\.local\bin\uv.exe pip install --no-cache `
-  --python O:\ComfyUI\.venv\Scripts\python.exe `
+C:\Users\<you>\.local\bin\uv.exe pip install --no-cache `
+  --python D:\ComfyUI\.venv\Scripts\python.exe `
   https://repo.radeon.com/rocm/windows/rocm-rel-7.1.1/torch-2.9.0+rocmsdk20251116-cp312-cp312-win_amd64.whl `
   https://repo.radeon.com/rocm/windows/rocm-rel-7.1.1/torchaudio-2.9.0+rocmsdk20251116-cp312-cp312-win_amd64.whl `
   https://repo.radeon.com/rocm/windows/rocm-rel-7.1.1/torchvision-0.24.0+rocmsdk20251116-cp312-cp312-win_amd64.whl
@@ -106,9 +106,9 @@ C:\Users\joshu\.local\bin\uv.exe pip install --no-cache `
 ## Installing ComfyUI Requirements
 
 ```powershell
-C:\Users\joshu\.local\bin\uv.exe pip install --no-cache `
-  --python O:\ComfyUI\.venv\Scripts\python.exe `
-  -r O:\ComfyUI\requirements.txt
+C:\Users\<you>\.local\bin\uv.exe pip install --no-cache `
+  --python D:\ComfyUI\.venv\Scripts\python.exe `
+  -r D:\ComfyUI\requirements.txt
 ```
 
 ---
@@ -118,10 +118,10 @@ C:\Users\joshu\.local\bin\uv.exe pip install --no-cache `
 I installed four custom nodes for video generation:
 
 ```powershell
-git clone https://github.com/ltdrdata/ComfyUI-Manager         O:\ComfyUI\custom_nodes\ComfyUI-Manager
-git clone https://github.com/kijai/ComfyUI-WanVideoWrapper     O:\ComfyUI\custom_nodes\ComfyUI-WanVideoWrapper
-git clone https://github.com/Lightricks/ComfyUI-LTXVideo       O:\ComfyUI\custom_nodes\ComfyUI-LTXVideo
-git clone https://github.com/kijai/ComfyUI-FramePackWrapper    O:\ComfyUI\custom_nodes\ComfyUI-FramePackWrapper
+git clone https://github.com/ltdrdata/ComfyUI-Manager         D:\ComfyUI\custom_nodes\ComfyUI-Manager
+git clone https://github.com/kijai/ComfyUI-WanVideoWrapper     D:\ComfyUI\custom_nodes\ComfyUI-WanVideoWrapper
+git clone https://github.com/Lightricks/ComfyUI-LTXVideo       D:\ComfyUI\custom_nodes\ComfyUI-LTXVideo
+git clone https://github.com/kijai/ComfyUI-FramePackWrapper    D:\ComfyUI\custom_nodes\ComfyUI-FramePackWrapper
 ```
 
 > **Important:** `lllyasviel/FramePack` is a standalone Gradio app, not a ComfyUI custom node. It has no `__init__.py` and will fail to load. Use `kijai/ComfyUI-FramePackWrapper` instead.
@@ -129,19 +129,19 @@ git clone https://github.com/kijai/ComfyUI-FramePackWrapper    O:\ComfyUI\custom
 Install their requirements. The first three can be installed together:
 
 ```powershell
-C:\Users\joshu\.local\bin\uv.exe pip install --no-cache `
-  --python O:\ComfyUI\.venv\Scripts\python.exe `
-  -r O:\ComfyUI\custom_nodes\ComfyUI-Manager\requirements.txt `
-  -r O:\ComfyUI\custom_nodes\ComfyUI-WanVideoWrapper\requirements.txt `
-  -r O:\ComfyUI\custom_nodes\ComfyUI-LTXVideo\requirements.txt
+C:\Users\<you>\.local\bin\uv.exe pip install --no-cache `
+  --python D:\ComfyUI\.venv\Scripts\python.exe `
+  -r D:\ComfyUI\custom_nodes\ComfyUI-Manager\requirements.txt `
+  -r D:\ComfyUI\custom_nodes\ComfyUI-WanVideoWrapper\requirements.txt `
+  -r D:\ComfyUI\custom_nodes\ComfyUI-LTXVideo\requirements.txt
 ```
 
 Then FramePackWrapper separately (its requirements are clean and already satisfied):
 
 ```powershell
-C:\Users\joshu\.local\bin\uv.exe pip install --no-cache `
-  --python O:\ComfyUI\.venv\Scripts\python.exe `
-  -r O:\ComfyUI\custom_nodes\ComfyUI-FramePackWrapper\requirements.txt
+C:\Users\<you>\.local\bin\uv.exe pip install --no-cache `
+  --python D:\ComfyUI\.venv\Scripts\python.exe `
+  -r D:\ComfyUI\custom_nodes\ComfyUI-FramePackWrapper\requirements.txt
 ```
 
 > **Why separate?** The standalone `lllyasviel/FramePack` repo pins `transformers==4.46.2`, which conflicts with `ComfyUI-LTXVideo` requiring `transformers>=4.50.0`. If you accidentally install FramePack's requirements, uv will refuse to resolve the dependency graph. FramePackWrapper doesn't have this problem.
@@ -160,7 +160,7 @@ The three environment variables below are essential for stable operation on AMD 
 
 `PYTORCH_NO_HIP_MEMORY_CACHING=1` is the most important one. Without it, ROCm caches GPU memory aggressively and you'll hit OOM errors during 81-frame video generation runs.
 
-**`O:\ComfyUI\launch_comfyui.ps1`:**
+**`D:\ComfyUI\launch_comfyui.ps1`:**
 
 ```powershell
 # ComfyUI Launcher for AMD Radeon RX 7900 XTX (ROCm 7.1 / Windows)
@@ -174,7 +174,7 @@ Write-Host "Starting ComfyUI on http://127.0.0.1:8188 ..." -ForegroundColor Cyan
 & "$PSScriptRoot\.venv\Scripts\python.exe" "$PSScriptRoot\main.py" --listen 0.0.0.0 --port 8188
 ```
 
-**`O:\ComfyUI\launch_comfyui.bat`** (double-click launcher):
+**`D:\ComfyUI\launch_comfyui.bat`** (double-click launcher):
 
 ```bat
 @echo off
@@ -189,7 +189,7 @@ pause
 Before launching ComfyUI, verify the GPU is detected:
 
 ```powershell
-O:\ComfyUI\.venv\Scripts\python.exe -c "
+D:\ComfyUI\.venv\Scripts\python.exe -c "
 import torch
 print('Torch version:', torch.__version__)
 print('CUDA available:', torch.cuda.is_available())
@@ -211,7 +211,7 @@ The `amdgpu-arch` warning is harmless — it's a compile-time tool that isn't ne
 Run a quick GPU compute test:
 
 ```powershell
-O:\ComfyUI\.venv\Scripts\python.exe -c "
+D:\ComfyUI\.venv\Scripts\python.exe -c "
 import torch
 x = torch.randn(1000, 1000).cuda()
 y = torch.randn(1000, 1000).cuda()
@@ -261,12 +261,12 @@ For manual placement:
 
 | Model type | Folder |
 |-----------|--------|
-| Diffusion model (main checkpoint) | `O:\ComfyUI\models\diffusion_models\` |
-| Text encoders (T5, CLIP, Qwen) | `O:\ComfyUI\models\text_encoders\` |
-| VAE | `O:\ComfyUI\models\vae\` |
-| CLIP Vision (for image-to-video) | `O:\ComfyUI\models\clip_vision\` |
-| LoRAs | `O:\ComfyUI\models\loras\` |
-| Upscale models | `O:\ComfyUI\models\upscale_models\` |
+| Diffusion model (main checkpoint) | `D:\ComfyUI\models\diffusion_models\` |
+| Text encoders (T5, CLIP, Qwen) | `D:\ComfyUI\models\text_encoders\` |
+| VAE | `D:\ComfyUI\models\vae\` |
+| CLIP Vision (for image-to-video) | `D:\ComfyUI\models\clip_vision\` |
+| LoRAs | `D:\ComfyUI\models\loras\` |
+| Upscale models | `D:\ComfyUI\models\upscale_models\` |
 
 ### Wan2.1 i2v 480p
 
@@ -324,7 +324,7 @@ If you see banding, posterisation, or loss of micro-detail, switch from `fp8_e4m
 |-------|-----|
 | `FramePack` fails to load — `__init__.py` not found | Use `kijai/ComfyUI-FramePackWrapper`, not `lllyasviel/FramePack` |
 | `transformers==4.46.2` conflict when installing FramePack requirements | Install FramePackWrapper separately; don't use FramePack's `requirements.txt` |
-| `uv pip install` — "No virtual environment found" | Use `--python O:\ComfyUI\.venv\Scripts\python.exe` explicitly |
+| `uv pip install` — "No virtual environment found" | Use `--python D:\ComfyUI\.venv\Scripts\python.exe` explicitly |
 | Browser 403 on `localhost:8188` | Use `http://127.0.0.1:8188` instead |
 | OOM during 81-frame video generation | Ensure `PYTORCH_NO_HIP_MEMORY_CACHING=1` is set before launch |
 
@@ -338,7 +338,7 @@ If you see banding, posterisation, or loss of micro-detail, switch from `fp8_e4m
 
 3. **Use `kijai/ComfyUI-FramePackWrapper`, not `lllyasviel/FramePack`.** The original FramePack repo is a standalone Gradio app. It has no `__init__.py` and will fail to load as a ComfyUI custom node. The kijai wrapper is the correct one.
 
-4. **uv needs explicit `--python` flags when the venv is on a different drive.** `uv pip install` looks for a venv relative to the current working directory. If your venv is on `O:` and you're running from `C:`, it won't find it. Pass `--python O:\ComfyUI\.venv\Scripts\python.exe` explicitly.
+4. **uv needs explicit `--python` flags when the venv is on a different drive.** `uv pip install` looks for a venv relative to the current working directory. If your venv is on `D:` and you're running from `C:`, it won't find it. Pass `--python D:\ComfyUI\.venv\Scripts\python.exe` explicitly.
 
 5. **Don't install FramePack's standalone `requirements.txt`.** It pins `transformers==4.46.2`, which conflicts with LTX-Video's requirement for `>=4.50.0`. Install FramePackWrapper's requirements separately — they're clean.
 
