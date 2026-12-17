@@ -254,8 +254,8 @@ sentences:
 Machine-specific paths go in `.env` (not committed):
 
 ```bash
-VOICE_GENERATOR_MODEL_DIR=C:\Users\joshu\...\onnx_models\F5-TTS-ONNX-GPU-NFE128-CFG3
-VOICE_GENERATOR_OUTPUT_DIR=C:\Users\joshu\...\outputs\runs
+VOICE_GENERATOR_MODEL_DIR=C:\Users\<you>\...\onnx_models\F5-TTS-ONNX-GPU-NFE128-CFG3
+VOICE_GENERATOR_OUTPUT_DIR=C:\Users\<you>\...\outputs\runs
 ```
 
 ---
