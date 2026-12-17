@@ -75,9 +75,10 @@ The first attempts memory-mapped the CPU-side experts. Generation ran between
 experts into pinned RAM (`--load-mode none`) changed that: 40 to 47 tokens a
 second in the layouts that fitted, with 9.5 to 13.4 GiB of RAM free.
 
-The best split was 23 of the 40 layers on the card plus a 1,500 MiB cache on
-the card for experts from the other layers. That generated at 44 to 45 tokens
-a second, about what Qwen3.8 did. One more layer on the card with the same
+The best split in these runs was 23 of the 40 layers on the card plus a
+1,500 MiB cache on the card for experts from the other layers. (It did not
+hold up in daily use; see the correction near the end.) That generated at 44
+to 45 tokens a second, about what Qwen3.8 did. One more layer on the card with the same
 cache spilled, and generation fell to 16 tokens a second. The card's own
 "memory in use" figure was 20.82 GiB during that run, which looks like spare
 room. Shared GPU memory was the reading that showed the spill.
@@ -239,8 +240,8 @@ coarser file costs accuracy. In these tests it did not show: 34 of 36 runs
 against 33 of 36. Twelve small tasks cannot rule out a difference on harder
 work. For now I am running the 6-bit file day to day, on the view that finer
 weights should count for more on harder work than these tasks. The tests do
-not show that. They show what it costs: 32 seconds to the first word where the
-4-bit file takes 12, and half the writing speed.
+not show that. They show what it costs: about three times the wait for the
+first word, and half the writing speed.
 
 **One app became a script.** Ollama was a single program that looked after
 itself and swapped models on request. A server started by a script needs its
@@ -322,7 +323,43 @@ llama-server --parallel 1 --alias qwen4-35b-a3b --no-webui --no-slots \
 ```
 
 For the 6-bit file, swap the model for the `UD-Q6_K_XL` one and add
-`-ncmoe 17 --moe-cache-mib 1500` after `-ngl 99`.
+`-ncmoe 19 --moe-cache-mib 1500` after `-ngl 99`, with `-ub 2048`. That is
+21 layers on the card, two fewer than the tests used. The next section says
+why.
+
+## Correction: 23 Layers Was Too Many
+
+I wrote most of this post with the 23-layer split of the 6-bit file as the
+measured best. It had been through every speed run and 36 coding runs, none
+of which ran out of time, without this showing. Soon after I put it into
+daily use it stopped working.
+
+| Layout | Prompt | First word | Reading, tokens/s |
+|---|---|---|---|
+| 23 layers, first run in use | 28,181 tokens | 34.7 s | 824 |
+| 23 layers, after the weights were loaded again | 9,079 tokens | 73.5 s | 124 |
+| 23 layers, after a cold start | 9,078 tokens | 74.8 s | 122 |
+| 21 layers | 9,077 tokens | 12.3 s | 790 |
+| 21 layers | 28,179 tokens | 35.4 to 36.9 s | 780 |
+| 21 layers | 91,548 tokens | 160.5 s | 578 |
+| 21 layers, `-ub 2048` | 28,179 tokens | 25.6 to 26.4 s | 1,122 |
+| 21 layers, `-ub 2048`, after the weights were loaded again | 28,178 tokens | 24.7 to 25.4 s | 1,148 to 1,165 |
+| 21 layers, `-ub 2048` | 91,548 tokens | 106.5 s | 870 |
+
+The slow runs gave no error. Generation still ran at 36 to 38 tokens a
+second, and the card's "memory in use" figure was lower than in the good run.
+Shared GPU memory was 0.9 GiB higher. That is the same sign as the overflow
+described earlier, on a layout that had measured clean in the earlier runs.
+The cause was not identified, which is why the margin matters.
+
+Two layers fewer on the card costs a few percent of writing speed (36 to 37
+tokens a second) and keeps the reading speed. The room it frees also takes
+the larger batch size, which the 22-layer layout had overflowed on: reading
+went from 780 to about 1,120 tokens a second, and held after the weights were
+loaded again. The lesson I take from it: a layout that fits by a few
+hundred megabytes fits only until something else on the machine changes, and
+a benchmark run straight after a fresh start does not show that. Test a
+layout again after reloading the weights, and leave a margin.
 
 If you have a 24 GB card and are choosing between these, three things carried
 the result. A file that fits on the card whole beat a finer file that does
