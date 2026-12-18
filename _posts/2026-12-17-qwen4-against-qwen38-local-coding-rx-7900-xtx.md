@@ -238,10 +238,11 @@ catches it was written late and has not been reviewed by anyone else.
 3% are 5-bit. In the 6-bit file they are 6-bit and 8-bit. In principle the
 coarser file costs accuracy. In these tests it did not show: 34 of 36 runs
 against 33 of 36. Twelve small tasks cannot rule out a difference on harder
-work. For now I am running the 6-bit file day to day, on the view that finer
+work. I ran the 6-bit file day to day for a while, on the view that finer
 weights should count for more on harder work than these tasks. The tests do
 not show that. They show what it costs: about three times the wait for the
-first word, and half the writing speed.
+first word, and half the writing speed. I have since gone back to the 4-bit
+file; the update at the end says why.
 
 **One app became a script.** Ollama was a single program that looked after
 itself and swapped models on request. A server started by a script needs its
@@ -356,15 +357,87 @@ Two layers fewer on the card costs a few percent of writing speed (36 to 37
 tokens a second) and keeps the reading speed. The room it frees also takes
 the larger batch size, which the 22-layer layout had overflowed on: reading
 went from 780 to about 1,120 tokens a second, and held after the weights were
-loaded again. The lesson I take from it: a layout that fits by a few
+loaded again. (The update below covers later runs of this layout.) The
+lesson I take from it: a layout that fits by a few
 hundred megabytes fits only until something else on the machine changes, and
 a benchmark run straight after a fresh start does not show that. Test a
 layout again after reloading the weights, and leave a margin.
+
+## Update: The Slow State Returned, and What GPU Utilisation Does and Does Not Show
+
+The 21-layer layout also entered the slow state in later runs. During an
+ordinary chat I noticed GPU utilisation sitting near 40% and asked whether
+that was right.
+That question led to two findings, one of them a correction to an answer I
+was given on the way.
+
+**The slow state came back.** The server's log for that chat showed prompts
+being read at 74 to 136 tokens a second, on a layout that had read at 1,122.
+One 15,252-token prompt took 205 seconds to read, where about 14 would have
+been normal. Writing ran at 23 to 39 tokens a second. As before there was no
+error, and the card's "memory in use" figure was lower than in the healthy run
+of the same layout.
+
+Going back over the 6-bit runs with pinned experts gave a sharper sign than
+"watch shared GPU memory". A split layout keeps some experts in pinned RAM on purpose, and that
+counts as shared GPU memory too. What separates the two states is shared
+memory beyond that planned amount:
+
+| State | Runs | Shared GPU memory beyond the planned amount | Reading, tokens/s |
+|---|---|---|---|
+| Healthy | 14 | 0.28 to 0.43 GiB | 494 to 1,162 |
+| Slow | 4 | 1.16 to 1.95 GiB | 74 to 136 |
+
+Reading speeds here and in the next table count prompts of 500 tokens or
+more. Nothing fell between 0.43 and 1.16. The slow state is not tied to one
+layout:
+the 23-layer layout was healthy four times and then slow twice, and the
+21-layer layout with the larger batch was healthy five times before it went
+slow. The trigger is not identified by this data. Freeing several gigabytes
+of host RAM and restarting the server returned it to the healthy state. That
+restart differed in one other way from the start that had gone slow, so it is
+a single case with two changes, and it proves neither.
+
+A check that only asks whether a reply came back cannot see this state. The
+useful check is the excess figure, so my start script now prints it and flags
+anything above 0.8 GiB.
+
+**GPU utilisation was the wrong signal.** The first answer I got from my agent
+was that the low utilisation was the slow state. It was not. After the restart
+the server was healthy and utilisation was the same:
+
+| During my own requests | 6-bit, slow | 6-bit, healthy | 4-bit, all on the card |
+|---|---|---|---|
+| GPU compute engine | 30 to 43% | 40 to 44% | 70 to 80% |
+| GPU copy engine | 17 to 24% | 22 to 25% | 1 to 4% |
+| Reading, tokens/s | 74 to 136 | 494 to 885 | 1,243 to 2,618 |
+| Writing, tokens/s | 23 to 39 | 33 to 34 | 57 to 88 |
+
+The prompts in the three columns are different sizes (up to 15,252, 59,636
+and 102,447 tokens), and both speeds fall as the context grows, so read the
+speed rows as ranges and not as a like-for-like test. The healthy and 4-bit
+utilisation samples were taken while a reply was being written.
+
+With the whole model on the card, the compute engine does most of the work and
+the copy engine is nearly idle. With the experts of 19 of the 40 layers in
+RAM, the copy engine is busy and compute sits near 40%. That fits the card
+waiting on experts being copied across to it, which I have not tested further.
+So utilisation shows whether the model fits on the card. It says nothing
+about whether a split layout is healthy.
+
+**Where that leaves the 6-bit file.** I wanted 6-bit because finer weights
+should make a smarter model. Nothing in these tests measured that: 33 of 36
+runs against 34 of 36 is level, on tasks too small to settle it. What they
+did measure is the cost on this card: about half the writing speed, most of
+the machine's RAM, and a slow state that appeared in four of these eighteen
+runs with no error. The 4-bit file read a 102,447-token prompt in 82 seconds and
+wrote at 57 to 61 tokens a second with that much context loaded. I am back on
+the 4-bit file until I have a test that shows what the finer weights buy.
 
 If you have a 24 GB card and are choosing between these, three things carried
 the result. A file that fits on the card whole beat a finer file that does
 not, by a wide margin on speed and by nothing I could measure on these tasks.
 Card memory that looks free is not a guide to whether a layout fits; watch
-shared GPU memory. And measure time to the first word on a prompt the size
+shared GPU memory beyond what the layout plans to keep there. And measure time to the first word on a prompt the size
 your agent really sends, because tokens a second on a short prompt hid the
 largest difference between these setups.
